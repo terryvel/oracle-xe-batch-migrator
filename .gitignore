@@ -1,0 +1,7 @@
+.DS_Store
+.env
+dpdump/db-sample-schemas-19c.tar.gz
+dpdump/db-sample-schemas-19c/
+dpdump/*.log
+out/*.sql
+

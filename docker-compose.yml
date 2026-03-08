@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  oracle:
+    image: gvenzl/oracle-xe:21.3.0-slim
+    container_name: oracle-xe
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      APP_USER: ${APP_USER}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD}
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./oracle-init:/container-entrypoint-initdb.d:ro
+      - ./dpdump:/dpdump
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    container_name: pg
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./out:/out
+    restart: unless-stopped
+
+  ora2pg:
+    image: caffeine01/ora2pg:latest
+    container_name: ora2pg
+    depends_on:
+      - oracle
+      - postgres
+    volumes:
+      - ./out:/out
+    entrypoint: ["/bin/sh", "-lc"]
+    command: ["sleep infinity"]
+
+volumes:
+  oracle-data:
+  pg-data:
+
